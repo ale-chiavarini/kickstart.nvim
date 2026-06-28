@@ -91,7 +91,7 @@ P.S. You can delete this when you're done too. It's your config now! :)
 do
   -- Enable faster startup by caching compiled Lua modules
   vim.loader.enable()
-
+  vim.cmd("runtime macros/matchit.vim")
   -- Set <space> as the leader key
   -- See `:help mapleader`
   --  NOTE: Must happen before plugins are loaded (otherwise wrong leader will be used)
@@ -110,7 +110,7 @@ do
   vim.o.number = true
   -- You can also add relative line numbers, to help with jumping.
   --  Experiment for yourself to see if you like it!
-  -- vim.o.relativenumber = true
+  vim.o.relativenumber = true
 
   -- Enable mouse mode, can be useful for resizing splits for example!
   vim.o.mouse = 'a'
@@ -133,6 +133,12 @@ do
   -- Case-insensitive searching UNLESS \C or one or more capital letters in the search term
   vim.o.ignorecase = true
   vim.o.smartcase = true
+
+  -- Indentation Tab equals spaces
+  vim.opt.smarttab = true
+  vim.opt.breakindent= true
+  vim.opt.shiftwidth = 2
+  vim.opt.tabstop = 2
 
   -- Keep signcolumn on by default
   vim.o.signcolumn = 'yes'
@@ -178,6 +184,9 @@ do
   -- Clear highlights on search when pressing <Esc> in normal mode
   --  See `:help hlsearch`
   vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
+
+  -- Open Oil Parent Directory
+  vim.keymap.set('n','-', '<CMD>Oil<CR>', {desc ='Open parent directory'})
 
   -- Diagnostic Config & Keymaps
   --  See `:help vim.diagnostic.Opts`
@@ -340,6 +349,14 @@ do
   vim.pack.add { gh 'NMAC427/guess-indent.nvim' }
   require('guess-indent').setup {}
 
+  vim.pack.add { gh 'MysticalDevil/inlay-hints.nvim' }
+  require('inlay-hints').setup()
+
+  vim.pack.add{gh 'stevearc/oil.nvim'}
+  require('oil').setup()
+
+  vim.pack.add{gh 'MeanderingProgrammer/render-markdown.nvim'}
+  require('render-markdown').setup()
   -- Because lua is a real programming language, you can also have some logic to your installation -
   -- like only installing a plugin if a condition is met.
   --
@@ -548,6 +565,8 @@ do
       -- Useful when you're not sure what type a variable is and you want to see
       -- the definition of its *type*, not where it was *defined*.
       vim.keymap.set('n', 'grt', builtin.lsp_type_definitions, { buffer = buf, desc = '[G]oto [T]ype Definition' })
+
+      vim.keymap.set('n', '<leader>ca', vim.lsp.buf.code_action, {buffer = buf, desc = 'Open [C]ode [A]ctions'})
     end,
   })
 
@@ -622,7 +641,10 @@ do
     callback = function(event)
       -- NOTE: Remember that Lua is a real programming language, and as such it is possible
       -- to define small helper and utility functions so you don't have to repeat yourself.
-      --
+      local client = vim.lsp.get_client_by_id(event.data.client_id)
+      if client and client.name == "svelte" then
+        vim.lsp.inlay_hint.enable(false, {bufnr = event.buf})
+      end
       -- In this case, we create a function that lets us more easily define mappings specific
       -- for LSP related items. It sets the mode, buffer and description for us each time.
       local map = function(keys, func, desc, mode)
@@ -687,7 +709,34 @@ do
   ---@type table<string, vim.lsp.Config>
   local servers = {
     -- clangd = {},
-    -- gopls = {},
+    gopls = {},
+    eslint = {},
+    html = {
+      filetypes = {"html","css","svelte"},
+      -- on_attach = function(client, bufnr)
+      --   require("inlay-hints").on_attach(client, bufnr)
+      -- end,
+    },
+    cssls = {
+      settings = {
+        css = {
+          lint = {
+            unkwnownAtRules = "ignore"
+          }
+        },
+      }
+    },
+    tailwindcss = {
+      filetypes = { "html", "css", "svelte", "javascript", "typescript" },
+    },
+    emmet_ls = {
+      filetypes = {"html","css","svelte"},
+    },
+    ts_ls = {},
+    svelte = {},
+    jsonls = {},
+
+
     -- pyright = {},
     -- rust_analyzer = {},
     --
@@ -898,7 +947,25 @@ do
   vim.pack.add { { src = gh 'nvim-treesitter/nvim-treesitter', version = 'main' } }
 
   -- Ensure basic parsers are installed
-  local parsers = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
+  local parsers = {
+    'bash',
+    'c',
+    'diff',
+    'html',
+    'css',
+    'javascript',
+    'typescript',
+    'svelte',
+    'gitignore',
+    'lua',
+    'luadoc',
+    'markdown',
+    'markdown_inline',
+    'query',
+    'vim',
+    'vimdoc'
+  }
+
   require('nvim-treesitter').install(parsers)
 
   ---@param buf integer
@@ -963,7 +1030,7 @@ do
   -- require 'kickstart.plugins.debug'
   -- require 'kickstart.plugins.indent_line'
   -- require 'kickstart.plugins.lint'
-  -- require 'kickstart.plugins.autopairs'
+  require 'kickstart.plugins.autopairs'
   -- require 'kickstart.plugins.neo-tree'
   -- require 'kickstart.plugins.gitsigns' -- adds gitsigns recommended keymaps
 
@@ -973,5 +1040,18 @@ do
   -- require 'custom.plugins'
 end
 
+do
+  vim.pack.add{gh 'nvim-flutter/flutter-tools.nvim'}
+  vim.pack.add{gh 'nvim-lua/plenary.nvim'}
+  vim.pack.add{gh 'stevearc/dressing.nvim'}
+
+  require('flutter-tools').setup{
+    dev_log = {
+      enabled =  true,
+      notify_errors = true,
+      open_cmd = "tabedit",
+    }
+  }
+end
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
