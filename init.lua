@@ -91,7 +91,7 @@ P.S. You can delete this when you're done too. It's your config now! :)
 do
   -- Enable faster startup by caching compiled Lua modules
   vim.loader.enable()
-  vim.cmd("runtime macros/matchit.vim")
+  vim.cmd 'runtime macros/matchit.vim'
   -- Set <space> as the leader key
   -- See `:help mapleader`
   --  NOTE: Must happen before plugins are loaded (otherwise wrong leader will be used)
@@ -136,7 +136,7 @@ do
 
   -- Indentation Tab equals spaces
   vim.opt.smarttab = true
-  vim.opt.breakindent= true
+  vim.opt.breakindent = true
   vim.opt.shiftwidth = 2
   vim.opt.tabstop = 2
 
@@ -186,7 +186,7 @@ do
   vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
   -- Open Oil Parent Directory
-  vim.keymap.set('n','-', '<CMD>Oil<CR>', {desc ='Open parent directory'})
+  vim.keymap.set('n', '-', '<CMD>Oil<CR>', { desc = 'Open parent directory' })
 
   -- Diagnostic Config & Keymaps
   --  See `:help vim.diagnostic.Opts`
@@ -352,10 +352,14 @@ do
   vim.pack.add { gh 'MysticalDevil/inlay-hints.nvim' }
   require('inlay-hints').setup()
 
-  vim.pack.add{gh 'stevearc/oil.nvim'}
-  require('oil').setup()
+  vim.pack.add { gh 'stevearc/oil.nvim' }
+  require('oil').setup {
+    view_options = {
+      show_hidden = true,
+    },
+  }
 
-  vim.pack.add{gh 'MeanderingProgrammer/render-markdown.nvim'}
+  vim.pack.add { gh 'MeanderingProgrammer/render-markdown.nvim' }
   require('render-markdown').setup()
   -- Because lua is a real programming language, you can also have some logic to your installation -
   -- like only installing a plugin if a condition is met.
@@ -566,7 +570,7 @@ do
       -- the definition of its *type*, not where it was *defined*.
       vim.keymap.set('n', 'grt', builtin.lsp_type_definitions, { buffer = buf, desc = '[G]oto [T]ype Definition' })
 
-      vim.keymap.set('n', '<leader>ca', vim.lsp.buf.code_action, {buffer = buf, desc = 'Open [C]ode [A]ctions'})
+      vim.keymap.set('n', '<leader>ca', vim.lsp.buf.code_action, { buffer = buf, desc = 'Open [C]ode [A]ctions' })
     end,
   })
 
@@ -642,9 +646,7 @@ do
       -- NOTE: Remember that Lua is a real programming language, and as such it is possible
       -- to define small helper and utility functions so you don't have to repeat yourself.
       local client = vim.lsp.get_client_by_id(event.data.client_id)
-      if client and client.name == "svelte" then
-        vim.lsp.inlay_hint.enable(false, {bufnr = event.buf})
-      end
+      if client and client.name == 'svelte' then vim.lsp.inlay_hint.enable(false, { bufnr = event.buf }) end
       -- In this case, we create a function that lets us more easily define mappings specific
       -- for LSP related items. It sets the mode, buffer and description for us each time.
       local map = function(keys, func, desc, mode)
@@ -710,9 +712,12 @@ do
   local servers = {
     -- clangd = {},
     gopls = {},
+    templ = {
+      filetypes = {'templ'},
+    },
     eslint = {},
     html = {
-      filetypes = {"html","css","svelte"},
+      filetypes = { 'html', 'css', 'svelte' },
       -- on_attach = function(client, bufnr)
       --   require("inlay-hints").on_attach(client, bufnr)
       -- end,
@@ -721,21 +726,20 @@ do
       settings = {
         css = {
           lint = {
-            unkwnownAtRules = "ignore"
-          }
+            unkwnownAtRules = 'ignore',
+          },
         },
-      }
+      },
     },
     tailwindcss = {
-      filetypes = { "html", "css", "svelte", "javascript", "typescript" },
+      filetypes = { 'html', 'css', 'svelte', 'javascript', 'typescript','tmpl' },
     },
     emmet_ls = {
-      filetypes = {"html","css","svelte"},
+      filetypes = { 'html', 'css', 'svelte' },
     },
     ts_ls = {},
     svelte = {},
     jsonls = {},
-
 
     -- pyright = {},
     -- rust_analyzer = {},
@@ -963,7 +967,7 @@ do
     'markdown_inline',
     'query',
     'vim',
-    'vimdoc'
+    'vimdoc',
   }
 
   require('nvim-treesitter').install(parsers)
@@ -1041,16 +1045,16 @@ do
 end
 
 do
-  vim.pack.add{gh 'nvim-flutter/flutter-tools.nvim'}
-  vim.pack.add{gh 'nvim-lua/plenary.nvim'}
-  vim.pack.add{gh 'stevearc/dressing.nvim'}
+  vim.pack.add { gh 'nvim-flutter/flutter-tools.nvim' }
+  vim.pack.add { gh 'nvim-lua/plenary.nvim' }
+  vim.pack.add { gh 'stevearc/dressing.nvim' }
 
-  require('flutter-tools').setup{
+  require('flutter-tools').setup {
     dev_log = {
-      enabled =  true,
+      enabled = true,
       notify_errors = true,
-      open_cmd = "tabedit",
-    }
+      open_cmd = 'tabedit',
+    },
   }
 end
 -- The line beneath this is called `modeline`. See `:help modeline`
